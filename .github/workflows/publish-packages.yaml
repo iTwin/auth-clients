@@ -30,9 +30,32 @@ jobs:
         run: pnpm lage build lint cover
 
       - name: Publish packages and create git tags
-        run: |
-          git config --local user.email imodeljs-admin@users.noreply.github.com
-          git config --local user.name imodeljs-admin
-          pnpm publish-packages -y --branch ${{ github.ref_name }} --message "Version bump [skip actions][publish docs]"
+        id: publish
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPMJS_PUBLISH_ITWIN }}
+          TARGET_BRANCH: ${{ github.ref_name }}
+        run: |
+          before_sha=$(git rev-parse "origin/$TARGET_BRANCH")
+          git config --local user.email imodeljs-admin@users.noreply.github.com
+          git config --local user.name imodeljs-admin
+          pnpm publish-packages -y --branch "$TARGET_BRANCH" --message "Version bump [skip actions][publish docs]"
+          after_sha=$(git rev-parse "origin/$TARGET_BRANCH")
+          echo "before_sha=$before_sha" >> "$GITHUB_OUTPUT"
+          echo "after_sha=$after_sha" >> "$GITHUB_OUTPUT"
+
+      - name: Create GitHub releases
+        if: steps.publish.outputs.before_sha != steps.publish.outputs.after_sha
+        env:
+          AFTER_SHA: ${{ steps.publish.outputs.after_sha }}
+          GITHUB_TOKEN: ${{ secrets.IMJS_ADMIN_GH_TOKEN }}
+        run: |
+          git checkout "$AFTER_SHA"
+          mapfile -t new_tags < <(git tag --points-at HEAD '@itwin/*_v*')
+          if [ "${#new_tags[@]}" -eq 0 ]; then
+            echo "No @itwin/*_v* tags found on $AFTER_SHA; skipping GitHub release creation."
+            exit 0
+          fi
+          for tag in "${new_tags[@]}"; do
+            echo "Creating GitHub release for $tag"
+            bash .github/workflows/scripts/create-release.sh "$tag"
+          done

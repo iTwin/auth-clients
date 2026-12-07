@@ -1,66 +1,93 @@
-#!/bin/bash
+#!/usr/bin/env bash
+set -euo pipefail
 
-if [ -z "$1" ]; then
-  echo "No refName was supplied"
+refName="${1:-}"
+if [ -z "$refName" ]; then
+  echo "No tag or ref name was supplied" >&2
   exit 1
 fi
 
-refName=$1
+if [[ "$refName" == refs/heads/* ]]; then
+  echo "Expected a package tag (e.g. @itwin/service-authorization_v2.2.0), got branch ref: $refName" >&2
+  exit 1
+fi
+
 echo "Ref name passed in: $refName"
 
-tagName=$(echo $refName | sed 's/refs\/tags\///')
+tagName="${refName#refs/tags/}"
+if [[ "$tagName" != *_v* ]]; then
+  echo "Expected a package tag matching <package>_v<version>, got: $tagName" >&2
+  exit 1
+fi
 echo "Tag name was parsed as: $tagName"
-packageName=$(echo $tagName | sed 's/_v.*//')
+
+packageName="${tagName%_v*}"
 echo "Package name was parsed as: $packageName"
-packageVersion=$(echo $tagName | sed 's/.*_v//')
+packageVersion="${tagName##*_v}"
 echo "Package version was parsed as: $packageVersion"
 
-# The packageDirectory variable is determined by searching the ./packages directory for a subdirectory
-# that contains a package.json file with a name matching the parsed packageName.
-# determine package directory so that we can zip it up and also find the changelog
-packageDirectory=$(find ./packages -maxdepth 1 -type d | while read dir; do
+if gh release view "$tagName" >/dev/null 2>&1; then
+  echo "GitHub release for $tagName already exists; skipping."
+  exit 0
+fi
+
+packageDirectory=""
+for dir in ./packages/*; do
   if [ -f "$dir/package.json" ]; then
     packageNameInJson=$(jq -r '.name' "$dir/package.json")
-    if [ "$packageNameInJson" == "$packageName" ]; then
-      echo "$dir"
+    if [ "$packageNameInJson" = "$packageName" ]; then
+      packageDirectory="$dir"
       break
     fi
   fi
-done)
+done
 
 if [ -z "$packageDirectory" ]; then
-  echo "No package directory found for package name: $packageName"
-  exit 1
-else
-  echo "Package directory was determined as: $packageDirectory"
-fi
-
-cd $packageDirectory
-
-changelogMd="CHANGELOG.md"
-if [ ! -f "$changelogMd" ]; then
-  echo "Changelog file not found: $changelogMd"
+  echo "No package directory found for package name: $packageName" >&2
   exit 1
 fi
+echo "Package directory was determined as: $packageDirectory"
 
-# build the package and create consumable to release
-pnpm build
+(
+  cd "$packageDirectory"
 
-# Extract the changelog text
-releaseNoteText=$(awk -v version="$packageVersion" '$0 ~ version {flag=1; print; next} /^## /{flag=0} flag' "$changelogMd")
-echo "Release note text was extracted as: $releaseNoteText"
+  changelogMd="CHANGELOG.md"
+  if [ ! -f "$changelogMd" ]; then
+    echo "Changelog file not found: $changelogMd" >&2
+    exit 1
+  fi
 
-# remove the @itwin/ or @bentley/ scope from the tag name to create the zip file name since they have special characters
-zipFileName=$(echo "$tagName" | sed 's/@itwin\///; s/@bentley\///')
-echo "Zip file name was parsed as: $zipFileName"
+  pnpm build
 
-# Zip the package deliverables - lib and dist directories
-zip -r "$zipFileName.zip" lib dist
-tar -czvf "$zipFileName.tar.gz" lib dist
+  releaseNoteText=$(awk -v version="$packageVersion" '$0 == "## " version {flag=1; print; next} /^## /{flag=0} flag' "$changelogMd")
+  if [ -z "$releaseNoteText" ]; then
+    echo "No changelog entry found for version $packageVersion in $packageDirectory/$changelogMd" >&2
+    exit 1
+  fi
+  echo "Release note text was extracted as: $releaseNoteText"
 
-# Create a release and upload assets
-gh release create "$tagName" \
-  "$zipFileName.zip" \
-  "$zipFileName.tar.gz" \
-  --notes "$releaseNoteText" \
-  --verify-tag
+  artifactDirs=()
+  for d in lib dist; do
+    if [ -d "$d" ]; then
+      artifactDirs+=("$d")
+    fi
+  done
+  if [ "${#artifactDirs[@]}" -eq 0 ]; then
+    echo "No build output directories (lib or dist) found in $packageDirectory" >&2
+    exit 1
+  fi
+
+  zipFileName="${tagName#@itwin/}"
+  zipFileName="${zipFileName#@bentley/}"
+  echo "Zip file name was parsed as: $zipFileName"
+  trap 'rm -f "$zipFileName.zip" "$zipFileName.tar.gz"' EXIT
+
+  zip -r "$zipFileName.zip" "${artifactDirs[@]}"
+  tar -czvf "$zipFileName.tar.gz" "${artifactDirs[@]}"
+
+  gh release create "$tagName" \
+    "$zipFileName.zip" \
+    "$zipFileName.tar.gz" \
+    --notes "$releaseNoteText" \
+    --verify-tag
+)
