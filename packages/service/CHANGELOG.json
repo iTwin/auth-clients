@@ -2,6 +2,29 @@
   "name": "@itwin/service-authorization",
   "entries": [
     {
+      "date": "Mon, 07 Dec 2026 21:50:23 GMT",
+      "version": "2.2.0",
+      "tag": "@itwin/service-authorization_v2.2.0",
+      "comments": {
+        "minor": [
+          {
+            "author": "78756012+ben-polinsky@users.noreply.github.com",
+            "package": "@itwin/service-authorization",
+            "commit": "f28e6b6317b1d5e636c452a2a1ce838a45b2b990",
+            "comment": "IntrospectionClient now allows only RSA signing algorithms. Add optional issuer and audience settings: when set, a token is active only when its iss or aud claim matches."
+          }
+        ],
+        "patch": [
+          {
+            "author": "78756012+ben-polinsky@users.noreply.github.com",
+            "package": "@itwin/service-authorization",
+            "commit": "f28e6b6317b1d5e636c452a2a1ce838a45b2b990",
+            "comment": "IntrospectionClient no longer keeps JWKS signing keys for the life of the client. Keys are now cached for at most 10 minutes, so a key removed from the issuer's JWKS stops being trusted within 10 minutes. The issuer's JWKS endpoint is now fetched again every 10 minutes per key, and introspection fails if that fetch fails. Callers that cache introspection results keep trusting a removed key for as long as they cache those results."
+          }
+        ]
+      }
+    },
+    {
       "date": "Mon, 24 Aug 2026 17:27:26 GMT",
       "version": "2.1.3",
       "tag": "@itwin/service-authorization_v2.1.3",
