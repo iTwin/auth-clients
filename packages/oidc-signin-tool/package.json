@@ -20,7 +20,7 @@
     "test:integration": "playwright test src/test-integration",
     "cover": "nyc npm test",
     "rebuild": "npm run clean && npm run build",
-    "postinstall": "npx playwright install chromium"
+    "postinstall": "playwright install chromium"
   },
   "keywords": [
     "Bentley",
