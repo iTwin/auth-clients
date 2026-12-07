@@ -1,8 +1,16 @@
 # Change Log - @itwin/oidc-signin-tool
 
-<!-- This log was last generated on Wed, 04 Nov 2026 13:58:43 GMT and should not be manually modified. -->
+<!-- This log was last generated on Mon, 07 Dec 2026 20:51:27 GMT and should not be manually modified. -->
 
 <!-- Start content -->
+
+## 6.2.1
+
+Mon, 07 Dec 2026 20:51:27 GMT
+
+### Patches
+
+- Run playwright directly in postinstall instead of through npx, to avoid an npm 11.21+ bug that breaks pnpm installs on Windows. (anmolshres98@users.noreply.github.com)
 
 ## 6.2.0
 
