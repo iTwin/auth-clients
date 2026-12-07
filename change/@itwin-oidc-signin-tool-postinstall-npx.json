@@ -1,0 +1,7 @@
+{
+  "type": "patch",
+  "comment": "Run playwright directly in postinstall instead of through npx, to avoid an npm 11.21+ bug that breaks pnpm installs on Windows.",
+  "packageName": "@itwin/oidc-signin-tool",
+  "email": "anmolshres98@users.noreply.github.com",
+  "dependentChangeType": "patch"
+}
