@@ -1,0 +1,51 @@
+# TEMPORARY: verifies the oidc-signin-tool postinstall fix on Windows with npm 11.21+.
+# Remove before opening the PR.
+name: TMP Windows postinstall verify
+
+on:
+  push:
+    branches:
+      - fix/oidc-signin-tool-postinstall-npx
+
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [24.23.0, 26.14.0]
+        case: [before-fix, after-fix]
+    name: ${{ matrix.case }} (Node ${{ matrix.node }})
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+
+      - uses: pnpm/action-setup@v4
+
+      - name: Versions
+        run: |
+          node -v
+          npm -v
+          pnpm -v
+
+      - name: Restore old npx postinstall (before-fix only)
+        if: matrix.case == 'before-fix'
+        shell: bash
+        run: |
+          node -e "const f='packages/oidc-signin-tool/package.json';const fs=require('fs');const p=JSON.parse(fs.readFileSync(f));p.scripts.postinstall='npx playwright install chromium';fs.writeFileSync(f,JSON.stringify(p,null,2)+'\n')"
+          grep -n postinstall packages/oidc-signin-tool/package.json
+
+      - name: Install without lifecycle scripts
+        run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Run oidc-signin-tool postinstall
+        run: pnpm --filter @itwin/oidc-signin-tool run postinstall
+
+      - name: Full pnpm install (informational, includes @itwin/certa postinstall)
+        if: always()
+        continue-on-error: true
+        run: pnpm install --frozen-lockfile
