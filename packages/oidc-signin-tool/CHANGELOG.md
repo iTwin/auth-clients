@@ -1,8 +1,17 @@
 # Change Log - @itwin/oidc-signin-tool
 
-<!-- This log was last generated on Mon, 07 Dec 2026 20:51:27 GMT and should not be manually modified. -->
+<!-- This log was last generated on Tue, 08 Dec 2026 19:47:04 GMT and should not be manually modified. -->
 
 <!-- Start content -->
+
+## 6.2.2
+
+Tue, 08 Dec 2026 19:47:04 GMT
+
+### Patches
+
+- Version-only release to configure npm trusted publishing (33036725+wgoehrig@users.noreply.github.com)
+- Bump @itwin/service-authorization to v2.2.1
 
 ## 6.2.1
 

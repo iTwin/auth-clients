@@ -1,8 +1,16 @@
 # Change Log - @itwin/electron-authorization
 
-<!-- This log was last generated on Wed, 04 Nov 2026 13:58:43 GMT and should not be manually modified. -->
+<!-- This log was last generated on Tue, 08 Dec 2026 19:47:04 GMT and should not be manually modified. -->
 
 <!-- Start content -->
+
+## 0.24.2
+
+Tue, 08 Dec 2026 19:47:04 GMT
+
+### Patches
+
+- Version-only release to configure npm trusted publishing (33036725+wgoehrig@users.noreply.github.com)
 
 ## 0.24.1
 

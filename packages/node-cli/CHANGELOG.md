@@ -1,8 +1,16 @@
 # Change Log - @itwin/node-cli-authorization
 
-<!-- This log was last generated on Mon, 24 Aug 2026 17:27:26 GMT and should not be manually modified. -->
+<!-- This log was last generated on Tue, 08 Dec 2026 19:47:04 GMT and should not be manually modified. -->
 
 <!-- Start content -->
+
+## 3.1.2
+
+Tue, 08 Dec 2026 19:47:04 GMT
+
+### Patches
+
+- Version-only release to configure npm trusted publishing (33036725+wgoehrig@users.noreply.github.com)
 
 ## 3.1.1
 

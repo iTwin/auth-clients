@@ -2,6 +2,21 @@
   "name": "@itwin/browser-authorization",
   "entries": [
     {
+      "date": "Tue, 08 Dec 2026 19:47:04 GMT",
+      "version": "2.0.5",
+      "tag": "@itwin/browser-authorization_v2.0.5",
+      "comments": {
+        "patch": [
+          {
+            "author": "33036725+wgoehrig@users.noreply.github.com",
+            "package": "@itwin/browser-authorization",
+            "commit": "0637306291463337ec63395e8d98f2bbb9558051",
+            "comment": "Version-only release to configure npm trusted publishing"
+          }
+        ]
+      }
+    },
+    {
       "date": "Wed, 04 Nov 2026 13:58:43 GMT",
       "version": "2.0.4",
       "tag": "@itwin/browser-authorization_v2.0.4",
