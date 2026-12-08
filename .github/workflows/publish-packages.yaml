@@ -8,6 +8,9 @@ jobs:
     runs-on: ubuntu-24.04
 
     name: Release packages
+    permissions:
+      contents: write
+      id-token: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -32,7 +35,6 @@ jobs:
       - name: Publish packages and create git tags
         id: publish
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPMJS_PUBLISH_ITWIN }}
           TARGET_BRANCH: ${{ github.ref_name }}
         run: |
           before_sha=$(git rev-parse "origin/$TARGET_BRANCH")

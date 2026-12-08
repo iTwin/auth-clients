@@ -1,0 +1,7 @@
+{
+  "type": "patch",
+  "comment": "Version-only release to configure npm trusted publishing",
+  "packageName": "@itwin/oidc-signin-tool",
+  "email": "33036725+wgoehrig@users.noreply.github.com",
+  "dependentChangeType": "patch"
+}
